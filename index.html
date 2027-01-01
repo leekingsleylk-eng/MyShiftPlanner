@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Planner (FOH & Kitchen) — The Lord Wilson</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .cell-input {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 2px 4px;
+      font-size: 12px;
+      color: #0f172a;
+      transition: all 0.12s ease;
+    }
+    .cell-input:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+    .cell-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    body.theme-kitchen .cell-input:focus {
+      border-color: #d97706;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.15);
+    }
+    .cell-input.drag-over {
+      background: #eff6ff;
+      border-color: #2563eb;
+      border-style: dashed;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+    body.theme-kitchen .cell-input.drag-over {
+      background: #fffbeb;
+      border-color: #d97706;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.2);
+    }
+
+    /* A4 Landscape Print Stylesheet */
+    @page {
+      size: A4 landscape;
+      margin: 8mm;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html, body {
+        width: 297mm;
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        font-size: 8.5px !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      main {
+        max-width: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .print-sheet {
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+      }
+
+      .print-title {
+        font-size: 14px !important;
+      }
+
+      .sales-targets-bar {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 6px !important;
+        margin-bottom: 6px !important;
+      }
+
+      .sales-targets-bar > div {
+        padding: 4px 8px !important;
+        border-radius: 6px !important;
+      }
+
+      .sales-input {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        font-size: 11px !important;
+        width: auto !important;
+        min-width: 58px !important;
+        max-width: none !important;
+        text-align: right !important;
+      }
+
+      .planner-table {
+        width: 100% !important;
+        font-size: 8px !important;
+        border-collapse: collapse !important;
+      }
+
+      .planner-table thead tr {
+        background-color: #2563eb !important;
+        color: #ffffff !important;
+      }
+      body.theme-kitchen .planner-table thead tr {
+        background-color: #b45309 !important;
+      }
+
+      .planner-table th {
+        border: 1px solid #1d4ed8 !important;
+        padding: 3px 4px !important;
+        font-size: 7.5px !important;
+        color: #ffffff !important;
+      }
+      body.theme-kitchen .planner-table th {
+        border-color: #92400e !important;
+      }
+
+      .planner-table td {
+        border: 1px solid #cbd5e1 !important;
+        padding: 2px 3px !important;
+      }
+
+      .planner-table tbody tr:nth-child(even) {
+        background-color: #f8fafc !important;
+      }
+
+      .cell-input {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 2px !important;
+        font-size: 8px !important;
+        box-shadow: none !important;
+      }
+
+      /* Prevent number-input spinner arrows from clipping digits on print */
+      input[type="number"] {
+        -moz-appearance: textfield !important;
+        appearance: textfield !important;
+      }
+      .planner-table input[type="number"] {
+        width: auto !important;
+        min-width: 22px !important;
+        max-width: 30px !important;
+        padding: 0 !important;
+        text-align: center !important;
+      }
+      input[type="number"]::-webkit-outer-spin-button,
+      input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none !important;
+        margin: 0 !important;
+        display: none !important;
+      }
+
+      .break-disclaimer {
+        margin-top: 4px !important;
+        padding: 2px 6px !important;
+        font-size: 7px !important;
+      }
+
+      body:not(.theme-kitchen) #kitchen-focus-section {
+        display: none !important;
+      }
+
+      body.theme-kitchen .focus-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 4px !important;
+        margin-top: 5px !important;
+      }
+
+      .focus-box {
+        min-height: 28px !important;
+        padding: 3px 5px !important;
+        font-size: 7.5px !important;
+        border: 1px solid #cbd5e1 !important;
+        background: #f8fafc !important;
+        resize: none !important;
+      }
+
+      .notes-box {
+        min-height: 36px !important;
+        padding: 3px 6px !important;
+        font-size: 8px !important;
+        border: 1px solid #cbd5e1 !important;
+        background: #f8fafc !important;
+        resize: none !important;
+      }
+
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+
+  <!-- Sticky Top Header Bar -->
+  <header class="no-print sticky top-0 z-30 h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div id="brand-icon" class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h1 id="header-title" class="text-sm sm:text-base font-bold text-slate-900 truncate">Daily Planner</h1>
+        <p id="venue-line" class="text-[11px] font-medium text-slate-500 truncate">The Lord Wilson (Pub: 2314)</p>
+      </div>
+
+      <!-- FOH / Kitchen Switcher -->
+      <div class="ml-2 inline-flex items-center bg-slate-100 border border-slate-200 rounded-xl p-1 shrink-0">
+        <button id="tab-foh" type="button" onclick="switchPlanner('foh')"
+          class="px-3 py-1 rounded-lg text-xs font-semibold transition bg-blue-600 text-white shadow-sm">
+          Front of House
+        </button>
+        <button id="tab-kitchen" type="button" onclick="switchPlanner('kitchen')"
+          class="px-3 py-1 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+          Kitchen
+        </button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <div id="header-date-badge" class="hidden lg:inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-semibold text-blue-700">
+        <span id="header-date-pill">Saturday, 26 Dec 2026</span>
+      </div>
+      <div class="hidden xl:inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span>Auto-Saved</span>
+      </div>
+
+      <button type="button" onclick="resetCurrentPlanner()" class="hidden sm:inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 transition">
+        <span>Reset</span>
+      </button>
+
+      <button type="button" onclick="openPrintPreview()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 transition">
+        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        </svg>
+        <span class="hidden sm:inline">Preview</span>
+      </button>
+
+      <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 transition">
+        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span class="hidden sm:inline">Print</span>
+      </button>
+
+      <label id="upload-pdf-label" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg cursor-pointer shadow-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 12V4m0 0L8 8m4-4l4 4" />
+        </svg>
+        <span>Upload PDF</span>
+        <input id="rota-pdf-input" type="file" accept=".pdf" class="hidden" onchange="handlePdfUpload(event)" />
+      </label>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-[1440px] mx-auto p-4 sm:p-6 space-y-5">
+
+    <!-- Secondary Action Bar -->
+    <div class="no-print bg-white rounded-xl shadow-sm border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="add-staff-btn" type="button" onclick="addBlankShift()" class="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold px-3 py-2 rounded-lg border border-blue-200 transition">
+          <span>+ Add Staff</span>
+        </button>
+
+        <button type="button" onclick="autoCalcAllBreaks()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 transition">
+          <span>Auto-Break Calc</span>
+        </button>
+
+        <button type="button" onclick="scheduleBreaks()" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold px-3 py-2 rounded-lg border border-emerald-200 transition">
+          <span>Suggest Breaks</span>
+        </button>
+
+        <div class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+          <label for="sort-mode-select" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Sort:</label>
+          <select id="sort-mode-select" onchange="setSortMode(this.value)"
+            class="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer">
+            <option value="manual">Manual Order</option>
+            <option value="start">Start Time</option>
+            <option value="end">End Time</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="exportPlannerJson()"
+          class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 transition"
+          title="Download this entire planner as a JSON file">
+          <span>Export Planner</span>
+        </button>
+
+        <label class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 cursor-pointer transition"
+          title="Load a previously exported planner JSON file">
+          <span>Import Planner</span>
+          <input type="file" accept=".json,application/json" class="hidden" onchange="importPlannerJson(event)" />
+        </label>
+
+        <button type="button" id="toggle-edit-chips-btn" onclick="toggleChipEditMode()"
+          class="text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+          Edit / Add Tasks
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick-Assign Chips -->
+    <div class="no-print bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+        <span id="quick-assign-heading" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Quick-Assign Tasks &mdash; drag onto a cell or click to append</span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="exportTasksJson()"
+            class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold transition"
+            title="Backup current Roles, Duties & Jobs as JSON">
+            Export Tasks
+          </button>
+          <label class="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold cursor-pointer transition"
+            title="Restore Roles, Duties & Jobs from a JSON backup">
+            Import Tasks
+            <input type="file" accept=".json,application/json" class="hidden" onchange="importTasksJson(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span id="role-group-label" class="text-xs font-semibold text-indigo-700 mr-1">Main Roles:</span>
+        <div id="role-chips" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+        <form id="add-role-form" onsubmit="addCustomChip(event, 'roleChips', 'new-role-input')" class="hidden inline-flex items-center gap-1 ml-1">
+          <input id="new-role-input" type="text" placeholder="New role..." class="px-2.5 py-1 text-[11px] border border-indigo-300 bg-indigo-50/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 w-32" />
+          <button type="submit" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-[11px]">Add</button>
+        </form>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+        <span class="text-xs font-semibold text-blue-700 mr-1">Additional Duties:</span>
+        <div id="duty-chips" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+        <form id="add-duty-form" onsubmit="addCustomChip(event, 'dutyChips', 'new-duty-input')" class="hidden inline-flex items-center gap-1 ml-1">
+          <input id="new-duty-input" type="text" placeholder="New duty..." class="px-2.5 py-1 text-[11px] border border-blue-300 bg-blue-50/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-32" />
+          <button type="submit" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-[11px]">Add</button>
+        </form>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+        <span id="close-group-label" class="text-xs font-semibold text-emerald-700 mr-1">Close Jobs:</span>
+        <div id="close-chips" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+        <form id="add-close-form" onsubmit="addCustomChip(event, 'closeChips', 'new-close-input')" class="hidden inline-flex items-center gap-1 ml-1">
+          <input id="new-close-input" type="text" placeholder="New job..." class="px-2.5 py-1 text-[11px] border border-emerald-300 bg-emerald-50/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 w-32" />
+          <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px]">Add</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Printable Sheet Card -->
+    <div class="print-sheet bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6">
+      <!-- Sheet Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200">
+        <div>
+          <h2 id="sheet-title" class="print-title text-base sm:text-lg font-bold text-slate-900">Front of House Daily Planner</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div id="sheet-day-pill" class="bg-blue-50 border border-blue-200 rounded-full px-3 py-1">
+            <span id="sheet-day-label" class="text-blue-600 font-medium">Day:</span>
+            <span id="print-day-label" class="font-bold text-slate-900 ml-1">Saturday</span>
+          </div>
+          <label class="bg-slate-50 border border-slate-200 rounded-full px-3 py-1 inline-flex items-center gap-1.5 cursor-pointer hover:border-blue-300 transition" title="Click to change date manually">
+            <span class="text-slate-500 font-medium">Date:</span>
+            <span id="print-date-label" class="font-bold text-slate-900 tabular-nums">26 Dec 2026</span>
+            <input id="manual-date-input" type="date" onchange="updateManualDate(this.value)"
+              class="no-print w-4 h-4 opacity-60 hover:opacity-100 cursor-pointer bg-transparent border-0 p-0 focus:outline-none" />
+          </label>
+          <div id="c21-pill" class="bg-amber-50 border border-amber-200 rounded-full px-3 py-1">
+            <span class="text-amber-700 font-semibold">Challenge 21 ID:</span>
+            <span id="print-c21-label" class="font-bold text-slate-900 ml-1 tabular-nums">26 Dec 2008</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sales Targets KPI Row (Dynamically rendered for FOH or Kitchen) -->
+      <div id="sales-targets-bar" class="sales-targets-bar mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+
+      <!-- Datalist Suggestions -->
+      <datalist id="till-options">
+        <option value="Till 1"></option>
+        <option value="Till 2"></option>
+        <option value="Till 3"></option>
+        <option value="Till 4"></option>
+        <option value="Till 5"></option>
+        <option value="Till 6"></option>
+        <option value="Floor"></option>
+      </datalist>
+      <datalist id="role-options"></datalist>
+
+      <!-- Main Shift Allocation Table -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="planner-table w-full border-collapse table-fixed">
+          <thead id="shift-thead"></thead>
+          <tbody id="shift-tbody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+
+      <!-- Break Time Disclaimer -->
+      <div class="break-disclaimer mt-2.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-800">
+        <strong>Note:</strong> Break times are a rough estimated guide for the duty manager. The duty manager must allocate the break and the time may change at the duty manager's discretion based on levels of trade.
+      </div>
+
+      <!-- Kitchen-only Focus Grid -->
+      <div id="kitchen-focus-section" class="hidden focus-grid mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Quality Focus</label>
+          <textarea id="focus-quality" rows="2" oninput="updateFocusField('quality', this.value)"
+            class="focus-box w-full border border-slate-200 rounded-lg p-2 text-xs text-slate-900 bg-slate-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 resize-y"></textarea>
+        </div>
+        <div>
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Stock Focus</label>
+          <textarea id="focus-stock" rows="2" oninput="updateFocusField('stock', this.value)"
+            class="focus-box w-full border border-slate-200 rounded-lg p-2 text-xs text-slate-900 bg-slate-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 resize-y"></textarea>
+        </div>
+        <div>
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Cleaning Focus</label>
+          <textarea id="focus-cleaning" rows="2" oninput="updateFocusField('cleaning', this.value)"
+            class="focus-box w-full border border-slate-200 rounded-lg p-2 text-xs text-slate-900 bg-slate-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 resize-y"></textarea>
+        </div>
+        <div>
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Daily Cleaning Tasks</label>
+          <textarea id="focus-dailyCleaning" rows="2" oninput="updateFocusField('dailyCleaning', this.value)"
+            class="focus-box w-full border border-slate-200 rounded-lg p-2 text-xs text-slate-900 bg-slate-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 resize-y"></textarea>
+        </div>
+        <div>
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Area Cleanliness</label>
+          <textarea id="focus-areaCleanliness" rows="2" oninput="updateFocusField('areaCleanliness', this.value)"
+            class="focus-box w-full border border-slate-200 rounded-lg p-2 text-xs text-slate-900 bg-slate-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 resize-y"></textarea>
+        </div>
+        <div>
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Promotion</label>
+          <textarea id="focus-promotion" rows="2" oninput="updateFocusField('promotion', this.value)"
+            class="focus-box w-full border border-slate-200 rounded-lg p-2 text-xs text-slate-900 bg-slate-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 resize-y"></textarea>
+        </div>
+        <div class="lg:col-span-2">
+          <label class="block text-[10px] font-semibold uppercase tracking-wider text-rose-600 mb-1">Unavailable Food</label>
+          <textarea id="focus-unavailable" rows="2" oninput="updateFocusField('unavailable', this.value)"
+            placeholder="List any out-of-stock or unavailable menu items..."
+            class="focus-box w-full border border-rose-200 rounded-lg p-2 text-xs text-slate-900 bg-rose-50/30 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 resize-y"></textarea>
+        </div>
+      </div>
+
+      <!-- Full-Width Daily Notes Box -->
+      <div class="mt-3">
+        <label for="daily-notes" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Daily Notes</label>
+        <textarea
+          id="daily-notes"
+          rows="3"
+          oninput="saveDailyNotes(this.value)"
+          placeholder="Handover notes, bookings, events, deliveries, maintenance, or key reminders..."
+          class="notes-box w-full border border-slate-200 rounded-xl p-2.5 text-xs sm:text-sm text-slate-900 bg-slate-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+        ></textarea>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="no-print fixed top-20 right-4 z-50 flex flex-col gap-2"></div>
+
+  <!-- A4 Landscape Print Preview Modal -->
+  <div id="print-preview-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex flex-col">
+    <div class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shadow-sm">
+      <div class="flex items-center gap-2.5">
+        <span id="preview-icon" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+        </span>
+        <div>
+          <h3 id="preview-title" class="text-sm font-bold text-slate-900">A4 Landscape Print Preview</h3>
+          <p class="text-[11px] text-slate-500">Exact layout for single-page A4 landscape printing (297mm &times; 210mm)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="closePrintPreview()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+          Close
+        </button>
+        <button id="preview-print-btn" type="button" onclick="closePrintPreview(); setTimeout(() => window.print(), 100);" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>Print Now</span>
+        </button>
+      </div>
+    </div>
+    <div id="print-preview-viewport" class="flex-1 overflow-auto p-4 sm:p-6 flex justify-center items-start bg-slate-200/80">
+      <div id="print-preview-scaler" class="origin-top transition-transform duration-150">
+        <div id="print-preview-sheet" class="bg-white shadow-2xl border border-slate-300 text-black w-[297mm] min-h-[210mm] p-[8mm] rounded-sm"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      foh: 'lord_wilson_foh_planner_v3',
+      kitchen: 'lord_wilson_kitchen_planner_v1'
+    };
+
+    const DEFAULTS = {
+      foh: {
+        roleChips: ['Manager', 'Team Leader', 'Bar', 'Floor', 'O&P App', 'Glasswash', 'Cellar'],
+        dutyChips: ['Line Clean', 'Cellar Check', 'Stock Up Fridges', 'Ice & Garnish', 'Coffee Machine', 'Glass Polish', 'Condiments & Menus', 'Beer Garden Clear', 'Toilet Check'],
+        closeChips: ['Cellar Lock', 'Bar Closedown', 'Glasswash Clean', 'Till Cash Up', 'Chairs & Tables', 'Beer Garden Lock', 'Toilets Check', 'Bins & Recycling']
+      },
+      kitchen: {
+        roleChips: ['Kitchen Setup', 'Shift Runner', 'Grills Coordinator', 'Fryer', 'Mealstreams & Microwaves', 'Saladette', 'Pizza', 'Pot-Wash'],
+        dutyChips: ['Order', 'Defrost', 'Delivery Checks', 'Temp Checks', 'Stock Rotation', 'Prep Check'],
+        closeChips: ['Empty Bin', 'Sweep Floor', 'Canopy Cleaning', 'Fryer Clean', 'Grill Clean', 'Mop Floor', 'Chiller Shutdown']
+      }
+    };
+
+    const SAMPLE_KITCHEN_SHIFTS = [
+      { id: 'k1', name: 'Kieran Aspinall', shift: '07:00 - 13:00', breakMins: 15, breakTime: '', breakDone: false, mainRole: '', additionalDuties: '', closeJobs: '' },
+      { id: 'k2', name: 'Hayden Jones', shift: '07:00 - 14:00', breakMins: 30, breakTime: '', breakDone: false, mainRole: '', additionalDuties: '', closeJobs: '' },
+      { id: 'k3', name: 'Sam Mooney', shift: '08:30 - 12:00', breakMins: 15, breakTime: '', breakDone: false, mainRole: '', additionalDuties: '', closeJobs: '' },
+      { id: 'k4', name: 'Harrison Wall', shift: '09:00 - 15:00', breakMins: 15, breakTime: '', breakDone: false, mainRole: '', additionalDuties: '', closeJobs: '' },
+      { id: 'k5', name: 'Tyler Smith', shift: '09:30 - 16:00', breakMins: 30, breakTime: '', breakDone: false, mainRole: '', additionalDuties: '', closeJobs: '' },
+      { id: 'k6', name: 'Jake Dermott', shift: '11:00 - 15:00', breakMins: 0, breakTime: '', breakDone: false, mainRole: '', additionalDuties: '', closeJobs: '' },
+      { id: 'k7', name: 'Kai Cook', shift: '11:00 - 17:00', breakMins: 15, breakTime: '', breakDone: false, mainRole: '', additionalDuties: '', closeJobs: '' },
+      { id: 'k8', name: 'Cain Fawcett', shift: '11:30 - 18:00', breakMins: 30, breakTime: '', breakDone: false, mainRole: '', additionalDuties: '', closeJobs: '' },
+      { id: 'k9', name: 'Sam Mooney', shift: '12:00 - 14:30', breakMins: 15, breakTime: '', breakDone: false, mainRole: '', additionalDuties: '', closeJobs: '' },
+      { id: 'k10', name: 'Michael Baning Osafo', shift: '15:00 - 23:00', breakMins: 30, breakTime: '', breakDone: false, mainRole: '', additionalDuties: '', closeJobs: '' },
+      { id: 'k11', name: 'Syed Mohsin', shift: '16:00 - 21:15', breakMins: 15, breakTime: '', breakDone: false, mainRole: '', additionalDuties: '', closeJobs: '' },
+      { id: 'k12', name: 'Zac Sutcliffe', shift: '17:00 - 00:30', breakMins: 30, breakTime: '', breakDone: false, mainRole: '', additionalDuties: '', closeJobs: '' },
+      { id: 'k13', name: 'Rosie Whelan', shift: '18:00 - 00:30', breakMins: 30, breakTime: '', breakDone: false, mainRole: '', additionalDuties: '', closeJobs: '' }
+    ];
+
+    let activeDept = localStorage.getItem('lord_wilson_active_dept') === 'kitchen' ? 'kitchen' : 'foh';
+    let states = { foh: null, kitchen: null };
+    let state = {};
+    let activeInput = null;
+    let activeField = null;
+    let draggedChip = null;
+    let draggedRowId = null;
+    let isEditingChips = false;
+
+    function uid() {
+      return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        warn: 'bg-amber-500 text-white',
+        error: 'bg-red-600 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `px-3.5 py-2 rounded-xl shadow-lg text-xs font-semibold transition-opacity duration-200 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0');
+        setTimeout(() => el.remove(), 220);
+      }, 2600);
+    }
+
+    function emptyFocus() {
+      return {
+        quality: '',
+        stock: '',
+        cleaning: '',
+        dailyCleaning: '',
+        areaCleanliness: '',
+        promotion: '',
+        unavailable: ''
+      };
+    }
+
+    function buildDefaultState(dept) {
+      if (dept === 'kitchen') {
+        return {
+          venue: 'The Lord Wilson (Pub: 2314)',
+          dayLabel: 'Saturday',
+          dateLabel: '26 Dec 2026',
+          sortMode: 'manual',
+          salesTargets: { lastWeek: '', target: '' },
+          roleChips: [...DEFAULTS.kitchen.roleChips],
+          dutyChips: [...DEFAULTS.kitchen.dutyChips],
+          closeChips: [...DEFAULTS.kitchen.closeChips],
+          shifts: SAMPLE_KITCHEN_SHIFTS.map(s => ({ ...s })),
+          focus: emptyFocus(),
+          notes: ''
+        };
+      }
+      return {
+        venue: 'The Lord Wilson (Pub: 2314)',
+        dayLabel: 'Saturday',
+        dateLabel: '26 Dec 2026',
+        sortMode: 'manual',
+        salesTargets: { wet: '', food: '' },
+        roleChips: [...DEFAULTS.foh.roleChips],
+        dutyChips: [...DEFAULTS.foh.dutyChips],
+        closeChips: [...DEFAULTS.foh.closeChips],
+        shifts: [],
+        notes: ''
+      };
+    }
+
+    function loadDeptState(dept) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS[dept]);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.shifts)) {
+            const def = buildDefaultState(dept);
+            return {
+              ...def,
+              ...parsed,
+              salesTargets: parsed.salesTargets && typeof parsed.salesTargets === 'object'
+                ? { ...def.salesTargets, ...parsed.salesTargets }
+                : def.salesTargets,
+              focus: dept === 'kitchen' ? { ...emptyFocus(), ...(parsed.focus || {}) } : undefined,
+              roleChips: Array.isArray(parsed.roleChips) ? parsed.roleChips : [...DEFAULTS[dept].roleChips],
+              dutyChips: Array.isArray(parsed.dutyChips) ? parsed.dutyChips : [...DEFAULTS[dept].dutyChips],
+              closeChips: Array.isArray(parsed.closeChips) ? parsed.closeChips : [...DEFAULTS[dept].closeChips]
+            };
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+      return buildDefaultState(dept);
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS[activeDept], JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    function switchPlanner(dept) {
+      if (dept !== 'foh' && dept !== 'kitchen') return;
+      activeDept = dept;
+      localStorage.setItem('lord_wilson_active_dept', dept);
+      state = states[dept];
+      activeInput = null;
+      activeField = null;
+      isEditingChips = false;
+      syncThemeUI();
+      renderAll();
+    }
+
+    function syncThemeUI() {
+      const isK = activeDept === 'kitchen';
+      document.body.classList.toggle('theme-kitchen', isK);
+
+      const tabFoh = document.getElementById('tab-foh');
+      const tabKitchen = document.getElementById('tab-kitchen');
+      if (isK) {
+        tabFoh.className = 'px-3 py-1 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+        tabKitchen.className = 'px-3 py-1 rounded-lg text-xs font-semibold transition bg-amber-600 text-white shadow-sm';
+      } else {
+        tabFoh.className = 'px-3 py-1 rounded-lg text-xs font-semibold transition bg-blue-600 text-white shadow-sm';
+        tabKitchen.className = 'px-3 py-1 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+      }
+
+      document.getElementById('brand-icon').className = `w-10 h-10 rounded-xl ${isK ? 'bg-amber-600' : 'bg-blue-600'} text-white flex items-center justify-center shadow-sm shrink-0 transition-colors`;
+      document.getElementById('header-date-badge').className = `hidden lg:inline-flex items-center gap-1.5 rounded-full ${isK ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-blue-50 border-blue-200 text-blue-700'} border px-3 py-1 text-xs font-semibold`;
+      document.getElementById('upload-pdf-label').className = `inline-flex items-center gap-1.5 ${isK ? 'bg-amber-600 hover:bg-amber-700' : 'bg-blue-600 hover:bg-blue-700'} text-white text-xs font-semibold px-3.5 py-2 rounded-lg cursor-pointer shadow-sm transition`;
+      document.getElementById('add-staff-btn').className = `inline-flex items-center gap-1.5 ${isK ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200' : 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200'} text-xs font-semibold px-3 py-2 rounded-lg border transition`;
+      document.getElementById('sheet-day-pill').className = `${isK ? 'bg-amber-50 border-amber-200' : 'bg-blue-50 border-blue-200'} border rounded-full px-3 py-1`;
+      document.getElementById('sheet-day-label').className = `${isK ? 'text-amber-700' : 'text-blue-600'} font-medium`;
+
+      document.getElementById('sheet-title').textContent = isK ? 'Kitchen Daily Planner' : 'Front of House Daily Planner';
+      document.getElementById('role-group-label').textContent = isK ? 'Stations / Main Roles:' : 'Main Roles:';
+      document.getElementById('role-group-label').className = `text-xs font-semibold ${isK ? 'text-amber-800' : 'text-indigo-700'} mr-1`;
+      document.getElementById('close-group-label').textContent = isK ? 'Cleaning / Close Jobs:' : 'Close Jobs:';
+      document.getElementById('c21-pill').classList.toggle('hidden', isK);
+      document.getElementById('kitchen-focus-section').classList.toggle('hidden', !isK);
+
+      document.getElementById('preview-icon').className = `inline-flex items-center justify-center w-8 h-8 rounded-lg ${isK ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-blue-50 text-blue-600 border-blue-200'} border`;
+      document.getElementById('preview-print-btn').className = `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg ${isK ? 'bg-amber-600 hover:bg-amber-700' : 'bg-blue-600 hover:bg-blue-700'} text-white text-xs font-semibold shadow-sm transition`;
+
+      const editBtn = document.getElementById('toggle-edit-chips-btn');
+      editBtn.textContent = 'Edit / Add Tasks';
+      editBtn.className = 'text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition';
+      document.getElementById('add-role-form').classList.add('hidden');
+      document.getElementById('add-duty-form').classList.add('hidden');
+      document.getElementById('add-close-form').classList.add('hidden');
+    }
+
+    function toggleChipEditMode() {
+      isEditingChips = !isEditingChips;
+      const isK = activeDept === 'kitchen';
+      const btn = document.getElementById('toggle-edit-chips-btn');
+      const roleForm = document.getElementById('add-role-form');
+      const dutyForm = document.getElementById('add-duty-form');
+      const closeForm = document.getElementById('add-close-form');
+
+      if (isEditingChips) {
+        btn.textContent = 'Done Editing';
+        btn.className = `text-xs font-semibold px-3 py-2 rounded-lg border ${isK ? 'border-amber-600 bg-amber-600 hover:bg-amber-700' : 'border-blue-600 bg-blue-600 hover:bg-blue-700'} text-white transition`;
+        roleForm.classList.remove('hidden');
+        dutyForm.classList.remove('hidden');
+        closeForm.classList.remove('hidden');
+      } else {
+        btn.textContent = 'Edit / Add Tasks';
+        btn.className = 'text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition';
+        roleForm.classList.add('hidden');
+        dutyForm.classList.add('hidden');
+        closeForm.classList.add('hidden');
+      }
+      renderTaskChips();
+    }
+
+    function renderRoleDatalist() {
+      const dl = document.getElementById('role-options');
+      if (!dl) return;
+      const roles = Array.isArray(state.roleChips) ? state.roleChips : DEFAULTS[activeDept].roleChips;
+      dl.innerHTML = roles.map(r => `<option value="${escapeHtml(r)}"></option>`).join('');
+    }
+
+    function renderTaskChips() {
+      const isK = activeDept === 'kitchen';
+      const renderGroup = (containerId, listKey, targetField, colorClass, borderClass) => {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+        const list = Array.isArray(state[listKey]) ? state[listKey] : [];
+
+        list.forEach((task, idx) => {
+          if (isEditingChips) {
+            const wrap = document.createElement('div');
+            wrap.className = `inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white border ${borderClass}`;
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = task;
+            input.className = 'text-[11px] text-slate-800 bg-transparent focus:outline-none w-32';
+            input.onchange = () => {
+              updateCustomChip(listKey, idx, input.value);
+              if (listKey === 'roleChips') renderRoleDatalist();
+            };
+
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.title = 'Remove task';
+            del.className = 'text-slate-400 hover:text-rose-600 font-bold text-xs leading-none px-0.5';
+            del.innerHTML = '&times;';
+            del.onclick = () => deleteCustomChip(listKey, idx);
+
+            wrap.appendChild(input);
+            wrap.appendChild(del);
+            container.appendChild(wrap);
+            return;
+          }
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.draggable = true;
+          btn.className = `px-2.5 py-0.5 rounded-full bg-slate-200 ${colorClass} text-slate-700 font-medium transition`;
+          btn.textContent = '+ ' + task;
+
+          btn.addEventListener('dragstart', (e) => {
+            draggedChip = { task, field: targetField };
+            e.dataTransfer.effectAllowed = 'copy';
+            e.dataTransfer.setData('text/plain', JSON.stringify(draggedChip));
+            btn.classList.add('opacity-60');
+          });
+          btn.addEventListener('dragend', () => {
+            draggedChip = null;
+            btn.classList.remove('opacity-60');
+            document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+          });
+
+          btn.onclick = () => {
+            if (!activeInput || activeField !== targetField) {
+              const labelMap = {
+                mainRole: isK ? 'Station / Main Role' : 'Main Role',
+                additionalDuties: 'Additional Duties',
+                closeJobs: isK ? 'Cleaning / Close Jobs' : 'Close Jobs'
+              };
+              showToast(`Click or drag onto a staff member's ${labelMap[targetField] || targetField} box`, 'warn');
+              return;
+            }
+            const cur = activeInput.value.trim();
+            const next = cur ? (cur.includes(task) ? cur : `${cur}, ${task}`) : task;
+            activeInput.value = next;
+            updateShift(activeInput.dataset.id, targetField, next);
+            activeInput.focus();
+          };
+          container.appendChild(btn);
+        });
+      };
+
+      renderGroup(
+        'role-chips',
+        'roleChips',
+        'mainRole',
+        isK ? 'hover:bg-amber-100 hover:text-amber-800' : 'hover:bg-indigo-100 hover:text-indigo-800',
+        isK ? 'border-amber-300' : 'border-indigo-300'
+      );
+      renderGroup('duty-chips', 'dutyChips', 'additionalDuties', 'hover:bg-blue-100 hover:text-blue-800', 'border-blue-300');
+      renderGroup('close-chips', 'closeChips', 'closeJobs', 'hover:bg-emerald-100 hover:text-emerald-800', 'border-emerald-300');
+      renderRoleDatalist();
+    }
+
+    function addCustomChip(event, listKey, inputId) {
+      event.preventDefault();
+      const input = document.getElementById(inputId);
+      const val = (input?.value || '').trim();
+      if (!val) return;
+      if (!Array.isArray(state[listKey])) state[listKey] = [];
+      state[listKey].push(val);
+      input.value = '';
+      persistState();
+      renderTaskChips();
+      showToast(`Added "${val}"`, 'success');
+    }
+
+    function updateCustomChip(listKey, index, newVal) {
+      const cleaned = (newVal || '').trim();
+      if (!cleaned) return;
+      state[listKey][index] = cleaned;
+      persistState();
+    }
+
+    function deleteCustomChip(listKey, index) {
+      state[listKey].splice(index, 1);
+      persistState();
+      renderTaskChips();
+    }
+
+    function downloadJsonFile(payload, filename) {
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function slugifyDate(label) {
+      return String(label || 'planner').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
+    function exportPlannerJson() {
+      const deptLabel = activeDept === 'kitchen' ? 'kitchen' : 'foh';
+      const payload = {
+        type: 'lord-wilson-daily-planner',
+        version: 1,
+        department: activeDept,
+        exportedAt: new Date().toISOString(),
+        data: state
+      };
+      downloadJsonFile(payload, `${deptLabel}-planner-${slugifyDate(state.dateLabel)}.json`);
+      showToast(`Exported ${activeDept === 'kitchen' ? 'Kitchen' : 'FOH'} planner backup`, 'success');
+    }
+
+    function importPlannerJson(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const imported = parsed?.data && Array.isArray(parsed.data.shifts) ? parsed.data : (Array.isArray(parsed?.shifts) ? parsed : null);
+          if (!imported) {
+            showToast('Invalid planner backup file', 'error');
+            return;
+          }
+          const targetDept = parsed?.department === 'kitchen' || parsed?.department === 'foh' ? parsed.department : activeDept;
+          const def = buildDefaultState(targetDept);
+          states[targetDept] = {
+            ...def,
+            ...imported,
+            salesTargets: imported.salesTargets && typeof imported.salesTargets === 'object'
+              ? { ...def.salesTargets, ...imported.salesTargets }
+              : def.salesTargets,
+            focus: targetDept === 'kitchen' ? { ...emptyFocus(), ...(imported.focus || {}) } : undefined,
+            roleChips: Array.isArray(imported.roleChips) ? imported.roleChips : [...DEFAULTS[targetDept].roleChips],
+            dutyChips: Array.isArray(imported.dutyChips) ? imported.dutyChips : [...DEFAULTS[targetDept].dutyChips],
+            closeChips: Array.isArray(imported.closeChips) ? imported.closeChips : [...DEFAULTS[targetDept].closeChips]
+          };
+          localStorage.setItem(STORAGE_KEYS[targetDept], JSON.stringify(states[targetDept]));
+          switchPlanner(targetDept);
+          showToast(`Imported ${targetDept === 'kitchen' ? 'Kitchen' : 'FOH'} planner (${states[targetDept].shifts.length} shifts)`, 'success');
+        } catch (err) {
+          console.error('Import planner error:', err);
+          showToast('Could not read planner JSON file', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportTasksJson() {
+      const deptLabel = activeDept === 'kitchen' ? 'kitchen' : 'foh';
+      const payload = {
+        type: 'lord-wilson-tasks',
+        version: 1,
+        department: activeDept,
+        exportedAt: new Date().toISOString(),
+        roleChips: Array.isArray(state.roleChips) ? state.roleChips : [],
+        dutyChips: Array.isArray(state.dutyChips) ? state.dutyChips : [],
+        closeChips: Array.isArray(state.closeChips) ? state.closeChips : []
+      };
+      downloadJsonFile(payload, `${deptLabel}-roles-duties-jobs.json`);
+      showToast(`Exported ${activeDept === 'kitchen' ? 'Kitchen' : 'FOH'} roles, duties & jobs`, 'success');
+    }
+
+    function importTasksJson(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const roleChips = Array.isArray(parsed?.roleChips) ? parsed.roleChips : null;
+          const dutyChips = Array.isArray(parsed?.dutyChips) ? parsed.dutyChips : null;
+          const closeChips = Array.isArray(parsed?.closeChips) ? parsed.closeChips : null;
+          if (!roleChips && !dutyChips && !closeChips) {
+            showToast('Invalid roles/duties/jobs file', 'error');
+            return;
+          }
+          if (roleChips) state.roleChips = roleChips;
+          if (dutyChips) state.dutyChips = dutyChips;
+          if (closeChips) state.closeChips = closeChips;
+          persistState();
+          renderTaskChips();
+          showToast('Imported roles, duties & jobs', 'success');
+        } catch (err) {
+          console.error('Import tasks error:', err);
+          showToast('Could not read tasks JSON file', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function calcBreakMinutes(shiftStr) {
+      const m = String(shiftStr || '').match(/(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})/);
+      if (!m) return 0;
+      const start = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+      let end = parseInt(m[3], 10) * 60 + parseInt(m[4], 10);
+      if (end <= start) end += 24 * 60;
+      const hours = (end - start) / 60;
+      if (hours >= 9) return 45;
+      if (hours >= 6.5) return 30;
+      if (hours >= 4.5) return 15;
+      return 0;
+    }
+
+    function autoCalcAllBreaks() {
+      state.shifts.forEach(s => { s.breakMins = calcBreakMinutes(s.shift); });
+      persistState();
+      renderShifts();
+      showToast('Break entitlements recalculated', 'success');
+    }
+
+    function parseShiftTimes(shiftStr) {
+      const m = String(shiftStr || '').match(/(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})/);
+      if (!m) return { start: 9999, end: 9999 };
+      const start = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+      let end = parseInt(m[3], 10) * 60 + parseInt(m[4], 10);
+      if (end <= start) end += 24 * 60;
+      return { start, end };
+    }
+
+    function formatMinsToHHMM(totalMins) {
+      const mins = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+      return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+    }
+
+    function scheduleBreaks() {
+      const step = 15;
+      const LATEST_END = 24 * 60; // midnight
+      const LATE_SHIFT_START = 20 * 60; // 20:00 exempt
+      const MAX_CONCURRENT = 3;
+      const booked = [];
+
+      const normalizeRole = (r) => String(r || '').trim().toLowerCase();
+      const overlapCount = (cs, ce) => booked.filter(b => cs < b.end && ce > b.start).length;
+      const sameRoleOverlapCount = (cs, ce, role) =>
+        role ? booked.filter(b => b.role === role && cs < b.end && ce > b.start).length : 0;
+      const maxConcurrentDuring = (cs, ce) => {
+        let peak = 0;
+        for (let m = cs; m < ce; m++) {
+          let active = 0;
+          for (let i = 0; i < booked.length; i++) {
+            if (m >= booked[i].start && m < booked[i].end) active++;
+          }
+          if (active > peak) peak = active;
+        }
+        return peak;
+      };
+
+      const eligible = state.shifts
+        .map(s => ({ shift: s, ...parseShiftTimes(s.shift), dur: Number(s.breakMins) || 0 }))
+        .filter(item => item.dur > 0 && item.start < 9999 && item.end < 9999)
+        .sort((a, b) => a.start - b.start);
+
+      let scheduledCount = 0;
+      let overlapCountTotal = 0;
+      let unscheduledCount = 0;
+
+      state.shifts.forEach(s => { s.breakTime = ''; });
+
+      for (const item of eligible) {
+        const { shift, start, end, dur } = item;
+        const role = normalizeRole(shift.mainRole);
+        const shiftMid = (start + end) / 2;
+        const idealStart = Math.round((shiftMid - dur / 2) / step) * step;
+
+        const minBufferMark = start + 120; // 2-hour start buffer unless midpoint is earlier
+        const earliestByBuffer = Math.min(minBufferMark, Math.floor(shiftMid - dur / 2));
+        const effectiveMin = Math.max(start, Math.ceil(earliestByBuffer / 5) * 5);
+
+        const maxEnd = start >= LATE_SHIFT_START ? end : Math.min(end, LATEST_END);
+        const effectiveMax = maxEnd - dur;
+
+        if (effectiveMax < effectiveMin) {
+          unscheduledCount++;
+          continue;
+        }
+
+        let bestStart = null;
+        let bestDist = Infinity;
+
+        for (let t = effectiveMin; t <= effectiveMax; t += step) {
+          if (overlapCount(t, t + dur) === 0) {
+            const dist = Math.abs(t - idealStart);
+            if (dist < bestDist) { bestDist = dist; bestStart = t; }
+          }
+        }
+        if (bestStart === null) {
+          for (let t = effectiveMin; t <= effectiveMax; t += 5) {
+            if (overlapCount(t, t + dur) === 0) {
+              const dist = Math.abs(t - idealStart);
+              if (dist < bestDist) { bestDist = dist; bestStart = t; }
+            }
+          }
+        }
+
+        let hadOverlap = false;
+        if (bestStart === null) {
+          let bestSameRole = Infinity;
+          let bestOverlaps = Infinity;
+          const evaluate = (inc) => {
+            for (let t = effectiveMin; t <= effectiveMax; t += inc) {
+              if (maxConcurrentDuring(t, t + dur) >= MAX_CONCURRENT) continue;
+              const sameRole = sameRoleOverlapCount(t, t + dur, role);
+              const ov = overlapCount(t, t + dur);
+              const dist = Math.abs(t - idealStart);
+              if (
+                sameRole < bestSameRole ||
+                (sameRole === bestSameRole && ov < bestOverlaps) ||
+                (sameRole === bestSameRole && ov === bestOverlaps && dist < bestDist)
+              ) {
+                bestSameRole = sameRole; bestOverlaps = ov; bestDist = dist; bestStart = t;
+              }
+            }
+          };
+          evaluate(step);
+          if (bestStart === null) evaluate(5);
+          if (bestStart !== null && bestOverlaps > 0) hadOverlap = true;
+        }
+
+        if (bestStart !== null) {
+          booked.push({ start: bestStart, end: bestStart + dur, role });
+          shift.breakTime = formatMinsToHHMM(bestStart);
+          scheduledCount++;
+          if (hadOverlap) overlapCountTotal++;
+        } else {
+          unscheduledCount++;
+        }
+      }
+
+      persistState();
+      renderShifts();
+      if (unscheduledCount > 0) {
+        showToast(`Scheduled ${scheduledCount} breaks (${overlapCountTotal} overlapping, ${unscheduledCount} could not fit within max 3)`, 'warn');
+      } else {
+        showToast(`Scheduled ${scheduledCount} breaks${overlapCountTotal ? ` (${overlapCountTotal} overlapping, max 3 at once)` : ''}`, 'success');
+      }
+    }
+
+    function getChallenge21Date(dateStr) {
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return '—';
+      d.setFullYear(d.getFullYear() - 18);
+      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function updateManualDate(isoVal) {
+      if (!isoVal) return;
+      const d = new Date(isoVal + 'T12:00:00');
+      if (isNaN(d.getTime())) return;
+      state.dayLabel = d.toLocaleDateString('en-GB', { weekday: 'long' });
+      state.dateLabel = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      persistState();
+      renderHeader();
+    }
+
+    function renderHeader() {
+      const day = state.dayLabel || 'Saturday';
+      const date = state.dateLabel || '26 Dec 2026';
+      document.getElementById('venue-line').textContent = state.venue || 'The Lord Wilson (Pub: 2314)';
+      document.getElementById('header-date-pill').textContent = `${day}, ${date}`;
+      document.getElementById('print-day-label').textContent = day;
+      document.getElementById('print-date-label').textContent = date;
+      document.getElementById('print-c21-label').textContent = getChallenge21Date(date);
+      document.getElementById('sort-mode-select').value = state.sortMode || 'manual';
+    }
+
+    function updateSalesTarget(key, value) {
+      if (!state.salesTargets) state.salesTargets = activeDept === 'kitchen' ? { lastWeek: '', target: '' } : { wet: '', food: '' };
+      state.salesTargets[key] = value;
+      persistState();
+      renderSalesSummary();
+    }
+
+    function renderSalesSummary() {
+      if (activeDept === 'kitchen') {
+        const el = document.getElementById('sales-variance');
+        if (!el) return;
+        const lw = parseFloat(state.salesTargets?.lastWeek) || 0;
+        const tg = parseFloat(state.salesTargets?.target) || 0;
+        const diff = tg - lw;
+        const sign = diff > 0 ? '+' : diff < 0 ? '-' : '';
+        el.textContent = `${sign}£${Math.abs(diff).toLocaleString('en-GB', { minimumFractionDigits: Math.abs(diff) % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })}`;
+        el.className = `text-lg font-bold tabular-nums ${diff > 0 ? 'text-emerald-700' : diff < 0 ? 'text-rose-600' : 'text-amber-800'}`;
+      } else {
+        const el = document.getElementById('sales-total');
+        if (!el) return;
+        const total = (parseFloat(state.salesTargets?.wet) || 0) + (parseFloat(state.salesTargets?.food) || 0);
+        el.textContent = '£' + total.toLocaleString('en-GB', { minimumFractionDigits: total % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+      }
+    }
+
+    function renderSalesTargets() {
+      const bar = document.getElementById('sales-targets-bar');
+      if (!bar) return;
+      if (activeDept === 'kitchen') {
+        bar.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+            <label for="sales-last-week" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Sales (Same Day Last Week)</label>
+            <div class="flex items-center gap-1">
+              <span class="text-xs font-semibold text-slate-500">&pound;</span>
+              <input id="sales-last-week" type="number" min="0" step="1" placeholder="0" value="${escapeHtml(state.salesTargets?.lastWeek ?? '')}"
+                oninput="updateSalesTarget('lastWeek', this.value)"
+                class="sales-input w-24 text-right font-bold text-sm text-slate-900 bg-white border border-slate-200 rounded-lg px-2 py-1 tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+            <label for="sales-target" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Today's Target</label>
+            <div class="flex items-center gap-1">
+              <span class="text-xs font-semibold text-slate-500">&pound;</span>
+              <input id="sales-target" type="number" min="0" step="1" placeholder="0" value="${escapeHtml(state.salesTargets?.target ?? '')}"
+                oninput="updateSalesTarget('target', this.value)"
+                class="sales-input w-24 text-right font-bold text-sm text-slate-900 bg-white border border-slate-200 rounded-lg px-2 py-1 tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+          <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-800">Variance vs Last Week</span>
+            <span id="sales-variance" class="text-lg font-bold text-amber-800 tabular-nums">&pound;0</span>
+          </div>
+        `;
+      } else {
+        bar.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+            <label for="sales-wet" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Wet Target</label>
+            <div class="flex items-center gap-1">
+              <span class="text-xs font-semibold text-slate-500">&pound;</span>
+              <input id="sales-wet" type="number" min="0" step="1" placeholder="0" value="${escapeHtml(state.salesTargets?.wet ?? '')}"
+                oninput="updateSalesTarget('wet', this.value)"
+                class="sales-input w-24 text-right font-bold text-sm text-slate-900 bg-white border border-slate-200 rounded-lg px-2 py-1 tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+            <label for="sales-food" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Food Target</label>
+            <div class="flex items-center gap-1">
+              <span class="text-xs font-semibold text-slate-500">&pound;</span>
+              <input id="sales-food" type="number" min="0" step="1" placeholder="0" value="${escapeHtml(state.salesTargets?.food ?? '')}"
+                oninput="updateSalesTarget('food', this.value)"
+                class="sales-input w-24 text-right font-bold text-sm text-slate-900 bg-white border border-slate-200 rounded-lg px-2 py-1 tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+          <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-blue-700">Total Target</span>
+            <span id="sales-total" class="text-lg font-bold text-blue-700 tabular-nums">&pound;0</span>
+          </div>
+        `;
+      }
+      renderSalesSummary();
+    }
+
+    function updateFocusField(key, val) {
+      if (!state.focus) state.focus = emptyFocus();
+      state.focus[key] = val;
+      persistState();
+    }
+
+    function renderFocusFields() {
+      if (activeDept !== 'kitchen') return;
+      const f = state.focus || emptyFocus();
+      Object.keys(emptyFocus()).forEach(key => {
+        const el = document.getElementById(`focus-${key}`);
+        if (el) el.value = f[key] || '';
+      });
+    }
+
+    function saveDailyNotes(val) {
+      state.notes = val;
+      persistState();
+    }
+
+    function renderNotes() {
+      const notesEl = document.getElementById('daily-notes');
+      if (notesEl) notesEl.value = state.notes || '';
+    }
+
+    function setSortMode(mode) {
+      state.sortMode = mode;
+      if (mode === 'start') state.shifts.sort((a, b) => parseShiftTimes(a.shift).start - parseShiftTimes(b.shift).start);
+      else if (mode === 'end') state.shifts.sort((a, b) => parseShiftTimes(a.shift).end - parseShiftTimes(b.shift).end);
+      persistState();
+      renderShifts();
+    }
+
+    function addBlankShift() {
+      const row = {
+        id: uid(),
+        name: '',
+        shift: '',
+        breakMins: 0,
+        breakTime: '',
+        breakDone: false,
+        mainRole: '',
+        additionalDuties: '',
+        closeJobs: ''
+      };
+      if (activeDept === 'foh') row.till = '';
+      state.shifts.push(row);
+      persistState();
+      renderShifts();
+    }
+
+    function updateShift(id, field, value) {
+      const item = state.shifts.find(s => s.id === id);
+      if (!item) return;
+      item[field] = value;
+      persistState();
+    }
+
+    function deleteShift(id) {
+      state.shifts = state.shifts.filter(s => s.id !== id);
+      persistState();
+      renderShifts();
+    }
+
+    function resetCurrentPlanner() {
+      state.shifts = [];
+      state.salesTargets = activeDept === 'kitchen' ? { lastWeek: '', target: '' } : { wet: '', food: '' };
+      if (activeDept === 'kitchen') state.focus = emptyFocus();
+      state.notes = '';
+      persistState();
+      renderAll();
+      showToast(`${activeDept === 'kitchen' ? 'Kitchen' : 'FOH'} planner cleared`, 'info');
+    }
+
+    function attachCellHandlers(input, id, field) {
+      input.dataset.id = id;
+      input.addEventListener('focus', () => { activeInput = input; activeField = field; });
+      input.addEventListener('dragover', (e) => {
+        if (!draggedChip || draggedChip.field !== field) return;
+        e.preventDefault();
+        input.classList.add('drag-over');
+      });
+      input.addEventListener('dragleave', () => { input.classList.remove('drag-over'); });
+      input.addEventListener('drop', (e) => {
+        input.classList.remove('drag-over');
+        if (!draggedChip || draggedChip.field !== field) return;
+        e.preventDefault();
+        const cur = input.value.trim();
+        const next = cur ? (cur.includes(draggedChip.task) ? cur : `${cur}, ${draggedChip.task}`) : draggedChip.task;
+        input.value = next;
+        updateShift(id, field, next);
+      });
+    }
+
+    function renderShifts() {
+      const isK = activeDept === 'kitchen';
+      const thead = document.getElementById('shift-thead');
+      const tbody = document.getElementById('shift-tbody');
+      if (!thead || !tbody) return;
+
+      thead.innerHTML = isK
+        ? `<tr class="bg-slate-50 text-slate-500 text-[11px] font-semibold uppercase tracking-wider border-b border-slate-200">
+            <th class="no-print border-r border-slate-200 px-0.5 py-2.5 text-center w-[3%]"></th>
+            <th class="border-r border-slate-200 px-2.5 py-2.5 text-left w-[15%]">Name</th>
+            <th class="border-r border-slate-200 px-2 py-2.5 text-center w-[13%]">Shift</th>
+            <th class="border-r border-slate-200 px-1 py-2.5 text-center w-[10%]">Brk / Time</th>
+            <th class="border-r border-slate-200 px-2 py-2.5 text-left w-[16%]">Station / Main Role</th>
+            <th class="border-r border-slate-200 px-2 py-2.5 text-left w-[20%]">Additional Duties</th>
+            <th class="border-r border-slate-200 px-2 py-2.5 text-left w-[20%]">Cleaning / Close Jobs</th>
+            <th class="no-print px-1 py-2.5 text-center w-[3%]"></th>
+          </tr>`
+        : `<tr class="bg-slate-50 text-slate-500 text-[11px] font-semibold uppercase tracking-wider border-b border-slate-200">
+            <th class="no-print border-r border-slate-200 px-0.5 py-2.5 text-center w-[3%]"></th>
+            <th class="border-r border-slate-200 px-2.5 py-2.5 text-left w-[14%]">Name</th>
+            <th class="border-r border-slate-200 px-2 py-2.5 text-center w-[12%]">Shift</th>
+            <th class="border-r border-slate-200 px-1 py-2.5 text-center w-[10%]">Brk / Time</th>
+            <th class="border-r border-slate-200 px-1.5 py-2.5 text-center w-[7%]">Till</th>
+            <th class="border-r border-slate-200 px-2 py-2.5 text-left w-[13%]">Main Role</th>
+            <th class="border-r border-slate-200 px-2 py-2.5 text-left w-[19%]">Additional Duties</th>
+            <th class="border-r border-slate-200 px-2 py-2.5 text-left w-[19%]">Close Jobs</th>
+            <th class="no-print px-1 py-2.5 text-center w-[3%]"></th>
+          </tr>`;
+
+      tbody.innerHTML = '';
+      const colCount = isK ? 8 : 9;
+
+      if (!state.shifts || state.shifts.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${colCount}" class="py-8 text-center text-xs text-slate-400">No shifts yet. Click <strong>+ Add Staff</strong> or <strong>Upload PDF</strong> to get started.</td></tr>`;
+        return;
+      }
+
+      state.shifts.forEach((s) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition-colors';
+        tr.draggable = true;
+        tr.dataset.id = s.id;
+
+        tr.addEventListener('dragstart', (e) => {
+          if (draggedChip) return;
+          draggedRowId = s.id;
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        tr.addEventListener('dragover', (e) => {
+          if (!draggedRowId || draggedRowId === s.id) return;
+          e.preventDefault();
+        });
+        tr.addEventListener('drop', (e) => {
+          if (!draggedRowId || draggedRowId === s.id) return;
+          e.preventDefault();
+          const fromIdx = state.shifts.findIndex(x => x.id === draggedRowId);
+          const toIdx = state.shifts.findIndex(x => x.id === s.id);
+          if (fromIdx > -1 && toIdx > -1) {
+            const [moved] = state.shifts.splice(fromIdx, 1);
+            state.shifts.splice(toIdx, 0, moved);
+            state.sortMode = 'manual';
+            document.getElementById('sort-mode-select').value = 'manual';
+            persistState();
+            renderShifts();
+          }
+          draggedRowId = null;
+        });
+
+        const tillCell = isK
+          ? ''
+          : `<td class="border-r border-slate-200 px-1 py-1"><input type="text" list="till-options" value="${escapeHtml(s.till || '')}" placeholder="Till" class="cell-input text-center" oninput="updateShift('${s.id}', 'till', this.value)" /></td>`;
+
+        tr.innerHTML = `
+          <td class="no-print border-r border-slate-200 px-0.5 py-1.5 text-center text-slate-300 cursor-grab select-none">&#8942;&#8942;</td>
+          <td class="border-r border-slate-200 px-1.5 py-1"><input type="text" value="${escapeHtml(s.name)}" placeholder="Staff name" class="cell-input font-semibold" oninput="updateShift('${s.id}', 'name', this.value)" /></td>
+          <td class="border-r border-slate-200 px-1 py-1"><input type="text" value="${escapeHtml(s.shift)}" placeholder="09:00 - 17:00" class="cell-input text-center tabular-nums" oninput="updateShift('${s.id}', 'shift', this.value)" /></td>
+          <td class="border-r border-slate-200 px-1 py-1">
+            <div class="flex items-center justify-center gap-1 whitespace-nowrap">
+              <input type="number" min="0" step="5" value="${escapeHtml(s.breakMins ?? 0)}" class="cell-input text-center tabular-nums !w-9 !px-0.5" oninput="updateShift('${s.id}', 'breakMins', Number(this.value) || 0)" />
+              <input type="text" value="${escapeHtml(s.breakTime || '')}" placeholder="HH:MM" class="cell-input text-center text-[10px] font-semibold ${isK ? 'text-amber-800' : 'text-blue-700'} tabular-nums !w-12 !px-0.5" oninput="updateShift('${s.id}', 'breakTime', this.value)" />
+              <input type="checkbox" ${s.breakDone ? 'checked' : ''} title="Break taken" class="w-3.5 h-3.5 accent-emerald-600 cursor-pointer shrink-0" onchange="updateShift('${s.id}', 'breakDone', this.checked)" />
+            </div>
+          </td>
+          ${tillCell}
+          <td class="border-r border-slate-200 px-1 py-1"><input type="text" list="role-options" data-field="mainRole" value="${escapeHtml(s.mainRole)}" placeholder="${isK ? 'Station / Role' : 'Role'}" class="cell-input" oninput="updateShift('${s.id}', 'mainRole', this.value)" /></td>
+          <td class="border-r border-slate-200 px-1 py-1"><input type="text" data-field="additionalDuties" value="${escapeHtml(s.additionalDuties)}" placeholder="${isK ? 'Order, Defrost, Delivery...' : 'Additional duties...'}" class="cell-input" oninput="updateShift('${s.id}', 'additionalDuties', this.value)" /></td>
+          <td class="border-r border-slate-200 px-1 py-1"><input type="text" data-field="closeJobs" value="${escapeHtml(s.closeJobs)}" placeholder="${isK ? 'Bins, Sweep, Canopy...' : 'Close jobs...'}" class="cell-input" oninput="updateShift('${s.id}', 'closeJobs', this.value)" /></td>
+          <td class="no-print px-1 py-1 text-center"><button type="button" onclick="deleteShift('${s.id}')" title="Remove row" class="text-slate-300 hover:text-rose-600 font-bold text-sm leading-none px-1">&times;</button></td>
+        `;
+
+        ['mainRole', 'additionalDuties', 'closeJobs'].forEach((field) => {
+          const inp = tr.querySelector(`input[data-field="${field}"]`);
+          if (inp) attachCellHandlers(inp, s.id, field);
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderSalesTargets();
+      renderShifts();
+      renderTaskChips();
+      renderFocusFields();
+      renderNotes();
+    }
+
+    function openPrintPreview() {
+      const sheet = document.getElementById('print-preview-sheet');
+      const modal = document.getElementById('print-preview-modal');
+      if (!sheet || !modal) return;
+
+      const isK = activeDept === 'kitchen';
+      const accent = isK ? '#b45309' : '#2563eb';
+      const accentDark = isK ? '#92400e' : '#1d4ed8';
+      const pillBg = isK ? '#fffbeb' : '#eff6ff';
+      const pillBorder = isK ? '#fde68a' : '#bfdbfe';
+      const fmtGBP = (n) => '£' + n.toLocaleString('en-GB', { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+
+      const c21 = getChallenge21Date(state.dateLabel || '26 Dec 2026');
+
+      const kpiHtml = isK
+        ? (() => {
+            const lw = parseFloat(state.salesTargets?.lastWeek) || 0;
+            const tg = parseFloat(state.salesTargets?.target) || 0;
+            const diff = tg - lw;
+            const sign = diff > 0 ? '+' : diff < 0 ? '-' : '';
+            return `
+              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:6px;">
+                <div style="border:1px solid #e2e8f0; background:#f8fafc; border-radius:6px; padding:4px 8px; display:flex; justify-content:space-between; align-items:center; font-size:9px;">
+                  <span style="text-transform:uppercase; font-weight:600; color:#64748b;">Sales (Same Day Last Week)</span><strong>${fmtGBP(lw)}</strong>
+                </div>
+                <div style="border:1px solid #e2e8f0; background:#f8fafc; border-radius:6px; padding:4px 8px; display:flex; justify-content:space-between; align-items:center; font-size:9px;">
+                  <span style="text-transform:uppercase; font-weight:600; color:#64748b;">Today's Target</span><strong>${fmtGBP(tg)}</strong>
+                </div>
+                <div style="border:1px solid ${pillBorder}; background:${pillBg}; border-radius:6px; padding:4px 8px; display:flex; justify-content:space-between; align-items:center; font-size:9px;">
+                  <span style="text-transform:uppercase; font-weight:700; color:${accent};">Variance vs Last Week</span>
+                  <strong style="color:${diff > 0 ? '#047857' : diff < 0 ? '#be123c' : accent};">${sign}${fmtGBP(Math.abs(diff))}</strong>
+                </div>
+              </div>`;
+          })()
+        : (() => {
+            const wet = parseFloat(state.salesTargets?.wet) || 0;
+            const food = parseFloat(state.salesTargets?.food) || 0;
+            return `
+              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:6px;">
+                <div style="border:1px solid #e2e8f0; background:#f8fafc; border-radius:6px; padding:4px 8px; display:flex; justify-content:space-between; align-items:center; font-size:9px;">
+                  <span style="text-transform:uppercase; font-weight:600; color:#64748b;">Wet Target</span><strong>${fmtGBP(wet)}</strong>
+                </div>
+                <div style="border:1px solid #e2e8f0; background:#f8fafc; border-radius:6px; padding:4px 8px; display:flex; justify-content:space-between; align-items:center; font-size:9px;">
+                  <span style="text-transform:uppercase; font-weight:600; color:#64748b;">Food Target</span><strong>${fmtGBP(food)}</strong>
+                </div>
+                <div style="border:1px solid ${pillBorder}; background:${pillBg}; border-radius:6px; padding:4px 8px; display:flex; justify-content:space-between; align-items:center; font-size:9px;">
+                  <span style="text-transform:uppercase; font-weight:700; color:${accent};">Total Target</span>
+                  <strong style="color:${accent};">${fmtGBP(wet + food)}</strong>
+                </div>
+              </div>`;
+          })();
+
+      const rowsHtml = state.shifts.length > 0
+        ? state.shifts.map((s, idx) => `
+            <tr style="background:${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+              <td style="border:1px solid #cbd5e1; padding:3px 4px; font-weight:600; color:#0f172a;">${escapeHtml(s.name)}</td>
+              <td style="border:1px solid #cbd5e1; padding:3px 4px; text-align:center; font-variant-numeric:tabular-nums;">${escapeHtml(s.shift)}</td>
+              <td style="border:1px solid #cbd5e1; padding:3px 2px; text-align:center; white-space:nowrap;">
+                <span style="display:inline-flex; align-items:center; justify-content:center; gap:3px;">
+                  <span>${escapeHtml(s.breakMins)}</span>
+                  ${s.breakTime ? `<span style="font-size:8px; font-weight:700; color:${accent};">${escapeHtml(s.breakTime)}</span>` : ''}
+                  <span style="display:inline-block; width:9px; height:9px; border:1px solid ${s.breakDone ? '#059669' : '#94a3b8'}; background:${s.breakDone ? '#ecfdf5' : '#ffffff'}; color:#059669; line-height:8px; font-size:7px; font-weight:700; text-align:center; border-radius:2px;">${s.breakDone ? '&#10003;' : '&nbsp;'}</span>
+                </span>
+              </td>
+              ${isK ? '' : `<td style="border:1px solid #cbd5e1; padding:3px 4px; text-align:center;">${escapeHtml(s.till || '')}</td>`}
+              <td style="border:1px solid #cbd5e1; padding:3px 4px;">${escapeHtml(s.mainRole)}</td>
+              <td style="border:1px solid #cbd5e1; padding:3px 4px;">${escapeHtml(s.additionalDuties)}</td>
+              <td style="border:1px solid #cbd5e1; padding:3px 4px;">${escapeHtml(s.closeJobs)}</td>
+            </tr>`).join('')
+        : `<tr><td colspan="${isK ? 6 : 7}" style="border:1px solid #cbd5e1; padding:16px; text-align:center; color:#64748b;">No shifts loaded.</td></tr>`;
+
+      const focusBox = (label, value, border = '#cbd5e1', bg = '#f8fafc', labelColor = '#64748b') => `
+        <div style="border:1px solid ${border}; background:${bg}; border-radius:4px; padding:3px 5px; min-height:28px;">
+          <div style="font-size:7.5px; font-weight:700; text-transform:uppercase; color:${labelColor}; margin-bottom:1px;">${label}</div>
+          <div style="font-size:8px; color:#0f172a; white-space:pre-wrap;">${escapeHtml(value || '')}</div>
+        </div>`;
+
+      const f = state.focus || emptyFocus();
+      const focusSectionHtml = isK
+        ? `<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:4px; margin-top:6px;">
+            ${focusBox('Quality Focus', f.quality)}
+            ${focusBox('Stock Focus', f.stock)}
+            ${focusBox('Cleaning Focus', f.cleaning)}
+            ${focusBox('Daily Cleaning Tasks', f.dailyCleaning)}
+            ${focusBox('Area Cleanliness', f.areaCleanliness)}
+            ${focusBox('Promotion', f.promotion)}
+            <div style="grid-column: span 2;">${focusBox('Unavailable Food', f.unavailable, '#fecdd3', '#fff1f2', '#e11d48')}</div>
+          </div>`
+        : '';
+
+      sheet.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid ${accent}; padding-bottom:5px; margin-bottom:6px; gap:8px;">
+          <div>
+            <div style="font-size:15px; font-weight:700; color:#0f172a;">${isK ? 'Kitchen Daily Planner' : 'Front of House Daily Planner'}</div>
+            <div style="font-size:10px; color:#64748b; font-weight:600;">${escapeHtml(state.venue || 'The Lord Wilson (Pub: 2314)')}</div>
+          </div>
+          <div style="display:flex; gap:6px; font-size:9.5px;">
+            <div style="border:1px solid ${pillBorder}; background:${pillBg}; color:${accent}; padding:2px 8px; border-radius:999px;"><strong>Day:</strong> <span style="color:#0f172a;">${escapeHtml(state.dayLabel || 'Saturday')}</span></div>
+            <div style="border:1px solid #cbd5e1; background:#f8fafc; color:#64748b; padding:2px 8px; border-radius:999px;"><strong>Date:</strong> <span style="color:#0f172a;">${escapeHtml(state.dateLabel || '26 Dec 2026')}</span></div>
+            ${isK ? '' : `<div style="border:1px solid #fde68a; background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:999px;"><strong>Challenge 21 ID:</strong> <span style="color:#0f172a;">${escapeHtml(c21)}</span></div>`}
+          </div>
+        </div>
+        ${kpiHtml}
+        <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:8.5px;">
+          <thead>
+            <tr style="background:${accent}; color:#ffffff; text-transform:uppercase; font-size:8px;">
+              <th style="border:1px solid ${accentDark}; padding:3.5px 4px; text-align:left; width:${isK ? '17%' : '16%'};">Name</th>
+              <th style="border:1px solid ${accentDark}; padding:3.5px 4px; text-align:center; width:13%;">Shift</th>
+              <th style="border:1px solid ${accentDark}; padding:3.5px 2px; text-align:center; width:10%;">Brk / Time</th>
+              ${isK ? '' : `<th style="border:1px solid ${accentDark}; padding:3.5px 4px; text-align:center; width:7%;">Till</th>`}
+              <th style="border:1px solid ${accentDark}; padding:3.5px 4px; text-align:left; width:${isK ? '16%' : '12%'};">${isK ? 'Station / Main Role' : 'Main Role'}</th>
+              <th style="border:1px solid ${accentDark}; padding:3.5px 4px; text-align:left; width:${isK ? '22%' : '21%'};">Additional Duties</th>
+              <th style="border:1px solid ${accentDark}; padding:3.5px 4px; text-align:left; width:${isK ? '22%' : '21%'};">${isK ? 'Cleaning / Close Jobs' : 'Close Jobs'}</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div style="margin-top:5px; padding:3px 6px; border:1px solid #fde68a; background:#fef3c7; border-radius:4px; font-size:7.5px; color:#92400e;">
+          <strong>Note:</strong> Break times are a rough estimated guide for the duty manager. The duty manager must allocate the break and the time may change at the duty manager's discretion based on levels of trade.
+        </div>
+        ${focusSectionHtml}
+        <div style="margin-top:6px;">
+          <div style="font-size:8px; font-weight:700; color:${accent}; text-transform:uppercase; margin-bottom:2px;">Daily Notes</div>
+          <div style="border:1px solid #cbd5e1; background:#f8fafc; border-radius:4px; min-height:42px; padding:4px 6px; font-size:8.5px; white-space:pre-wrap;">${escapeHtml(state.notes || '')}</div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+      scalePrintPreview();
+    }
+
+    function scalePrintPreview() {
+      const viewport = document.getElementById('print-preview-viewport');
+      const scaler = document.getElementById('print-preview-scaler');
+      const sheet = document.getElementById('print-preview-sheet');
+      if (!viewport || !scaler || !sheet) return;
+      scaler.style.transform = 'scale(1)';
+      scaler.style.width = '';
+      scaler.style.height = '';
+      const scale = Math.min(1, (viewport.clientWidth - 48) / sheet.offsetWidth, (viewport.clientHeight - 48) / sheet.offsetHeight);
+      scaler.style.transform = `scale(${scale})`;
+      scaler.style.width = `${sheet.offsetWidth}px`;
+      scaler.style.height = `${Math.ceil(sheet.offsetHeight * scale)}px`;
+    }
+
+    window.addEventListener('resize', () => {
+      const modal = document.getElementById('print-preview-modal');
+      if (modal && !modal.classList.contains('hidden')) scalePrintPreview();
+    });
+
+    function closePrintPreview() {
+      document.getElementById('print-preview-modal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function to24Hour(hourStr, minStr, ampmStr) {
+      let h = parseInt(hourStr, 10);
+      const m = String(minStr).padStart(2, '0');
+      if (ampmStr) {
+        const ap = ampmStr.toUpperCase();
+        if (ap === 'PM' && h < 12) h += 12;
+        if (ap === 'AM' && h === 12) h = 0;
+      }
+      return `${String(h).padStart(2, '0')}:${m}`;
+    }
+
+    async function handlePdfUpload(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      if (!window.pdfjsLib) { showToast('PDF library failed to load', 'error'); return; }
+
+      try {
+        showToast(`Reading ${activeDept === 'kitchen' ? 'Kitchen' : 'FOH'} Daily Planner PDF...`, 'info');
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        const rows = [];
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const content = await page.getTextContent();
+          const lines = [];
+          for (const item of content.items) {
+            const text = (item.str || '').trim();
+            if (!text) continue;
+            const y = item.transform[5];
+            const x = item.transform[4];
+            let line = lines.find(l => Math.abs(l.y - y) <= 6);
+            if (!line) { line = { y, items: [] }; lines.push(line); }
+            line.items.push({ x, text });
+          }
+          lines.sort((a, b) => b.y - a.y);
+          for (const line of lines) {
+            line.items.sort((a, b) => a.x - b.x);
+            rows.push(line.items.map(i => i.text).join(' ').replace(/\s+/g, ' ').trim());
+          }
+        }
+
+        const fullText = rows.join('\n');
+        const dateMatch = fullText.match(/(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})/);
+        if (dateMatch) {
+          const d = new Date(dateMatch[1] + ' 12:00:00');
+          if (!isNaN(d.getTime())) {
+            state.dayLabel = d.toLocaleDateString('en-GB', { weekday: 'long' });
+            state.dateLabel = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+          }
+        }
+
+        const shiftRe = /(\d{1,2})\s*[:.\s]?\s*(\d{2})\s*(AM|PM)?\s*(?:[-–]|\s+)\s*(\d{1,2})\s*[:.\s]?\s*(\d{2})\s*(AM|PM)?/i;
+        const parsedShifts = [];
+        for (const row of rows) {
+          const m = row.match(shiftRe);
+          if (!m) continue;
+          const shiftStr = `${to24Hour(m[1], m[2], m[3])} - ${to24Hour(m[4], m[5], m[6])}`;
+          const rawName = row.slice(0, m.index).replace(/[^A-Za-z\s'-]/g, ' ').replace(/\s+/g, ' ').trim();
+          if (!rawName || /sales|target|date|planner|name/i.test(rawName)) continue;
+          const after = row.slice(m.index + m[0].length);
+          const brkMatch = after.match(/\b(0|15|20|30|45|60)\s*(?:m|min|mins)?\b/i);
+          const sObj = {
+            id: uid(),
+            name: rawName,
+            shift: shiftStr,
+            breakMins: brkMatch ? parseInt(brkMatch[1], 10) : calcBreakMinutes(shiftStr),
+            breakTime: '',
+            breakDone: false,
+            mainRole: '',
+            additionalDuties: '',
+            closeJobs: ''
+          };
+          if (activeDept === 'foh') sObj.till = '';
+          parsedShifts.push(sObj);
+        }
+
+        if (parsedShifts.length === 0) { showToast('No shifts detected in this PDF', 'warn'); return; }
+        state.shifts = parsedShifts;
+        persistState();
+        renderAll();
+        showToast(`Imported ${parsedShifts.length} shifts from PDF`, 'success');
+      } catch (err) {
+        console.error('PDF import error:', err);
+        showToast('Failed to read PDF file', 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    // Boot both planners and display the active tab
+    states.foh = loadDeptState('foh');
+    states.kitchen = loadDeptState('kitchen');
+    state = states[activeDept];
+    syncThemeUI();
+    renderAll();
+  </script>
+</body>
+</html>
